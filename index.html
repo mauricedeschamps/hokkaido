@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Hokkaido Guide - PWA</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1e1e2f">
+  <meta name="description" content="Explore Hokkaido: places, food, activities">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <!-- Apple touch icon (optional) -->
+  <link rel="apple-touch-icon" href="icons/icon-192.jpg">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      transition: background-color 0.3s, color 0.2s;
+    }
+
+    :root {
+      --bg: #1e1e2f;
+      --surface: #2a2a3b;
+      --text: #f0f0f0;
+      --text-muted: #aaa;
+      --border: #3a3a4e;
+      --card-bg: #2f2f42;
+      --accent: #6c5ce7;
+      --accent-hover: #5a4ad1;
+      --sponsor-bg: #252538;
+    }
+
+    body.light {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --text: #1e1e2a;
+      --text-muted: #555;
+      --border: #ddd;
+      --card-bg: #ffffff;
+      --accent: #4a3b9e;
+      --accent-hover: #3b2d7e;
+      --sponsor-bg: #eef2f5;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      line-height: 1.5;
+      padding: 0 16px;
+    }
+
+    /* header & footer */
+    header, footer {
+      background: var(--surface);
+      padding: 20px 16px;
+      border-radius: 20px;
+      margin: 16px 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, #6c5ce7, #a5b4fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button, .lang-btn {
+      background: var(--accent);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 40px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover, .lang-btn:hover {
+      background: var(--accent-hover);
+      transform: scale(0.97);
+    }
+
+    .sponsor {
+      background: var(--sponsor-bg);
+      border-radius: 24px;
+      padding: 16px;
+      margin: 20px 0;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .sponsor img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 16px;
+      margin-bottom: 8px;
+    }
+
+    .sponsor a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+      margin: 24px 0;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      border: 1px solid var(--border);
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.2);
+    }
+
+    .card-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+    }
+
+    .card-content {
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: bold;
+    }
+
+    .card-category {
+      display: inline-block;
+      background: var(--accent);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      margin-top: 8px;
+    }
+
+    /* detail view */
+    .detail-view {
+      background: var(--surface);
+      border-radius: 32px;
+      padding: 24px;
+      margin: 20px 0;
+    }
+
+    .detail-img {
+      width: 100%;
+      max-height: 400px;
+      object-fit: cover;
+      border-radius: 24px;
+      margin-bottom: 20px;
+    }
+
+    .back-btn {
+      background: var(--accent);
+      display: inline-block;
+      margin-bottom: 20px;
+    }
+
+    .map-container {
+      margin: 30px 0;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    iframe {
+      width: 100%;
+      height: 350px;
+      border: 0;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .contact-email {
+      margin-top: 8px;
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <h1 data-i18n="app_title">Hokkaido Explorer</h1>
+      <div class="controls">
+        <button id="themeToggle">🌙 Dark</button>
+        <select id="langSelect">
+          <option value="en">🇬🇧 English</option>
+          <option value="ja">🇯🇵 日本語</option>
+          <option value="zh">🇨🇳 中文</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- main list view -->
+    <div id="mainView">
+      <!-- Sponsor top -->
+      <div class="sponsor" id="sponsorTop">
+        <img src="https://placehold.co/600x200/e0b3ff/2c2c3a?text=Sponsor+Ad" alt="sponsor">
+        <p><a href="#" target="_blank" data-i18n="sponsor_link">✨ Official Site (Sponsor)</a></p>
+      </div>
+
+      <div id="itemsGrid" class="item-grid"></div>
+
+      <!-- Sponsor bottom -->
+      <div class="sponsor" id="sponsorBottom">
+        <img src="https://placehold.co/600x200/b3e0ff/2c2c3a?text=Travel+Partner" alt="partner">
+        <p><a href="#" target="_blank" data-i18n="sponsor_link2">✈️ Plan your trip →</a></p>
+      </div>
+
+      <!-- Google Map (Sapporo centered) -->
+      <div class="map-container">
+        <iframe 
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d116448.30565322396!2d141.299926!3d43.062096!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x5f0b29950c2f5e25%3A0xa0e5c7e2c7e8c7e!2sSapporo%2C%20Hokkaido!5e0!3m2!1sen!2sjp!4v1713522000000!5m2!1sen!2sjp" 
+          allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+    </div>
+
+    <!-- detail view (hidden initially) -->
+    <div id="detailView" class="hidden"></div>
+  </main>
+
+  <footer>
+    <div>Contact us</div>
+    <div class="contact-email">
+      <a href="mailto:mementomorikatsu@gmail.com">mementomorikatsu@gmail.com</a>
+    </div>
+    <div style="margin-top: 12px; font-size: 0.75rem;">© 2025 Hokkaido Guide PWA</div>
+  </footer>
+
+  <script>
+    // ---------- DATA (12 items) ----------
+    const items = [
+      { id:1, cat:"see", img:"https://placehold.co/600x400/6c5ce7/white?text=Odori+Park", 
+        name_en:"Odori Park (Sapporo)", name_ja:"大通公園（札幌）", name_zh:"大通公园（札幌）",
+        desc_en:"Iconic park with seasonal festivals and snow festival.", desc_ja:"四季折々のイベントと雪まつりで有名な公園。", desc_zh:"四季皆有活动，冬季雪祭典著名。",
+        url:"https://www.sapporo-park.or.jp/odori/" },
+      { id:2, cat:"see", img:"https://placehold.co/600x400/4ecdc4/white?text=Otaru+Canal", 
+        name_en:"Otaru Canal", name_ja:"小樽運河", name_zh:"小樽运河",
+        desc_en:"Romantic canal with old warehouses, especially beautiful at night.", desc_ja:"古い倉庫が立ち並ぶロマンチックな運河。夜は特に美しい。", desc_zh:"复古仓库林立的浪漫运河，夜景迷人。",
+        url:"https://www.otaru.gr.jp/" },
+      { id:3, cat:"see", img:"https://placehold.co/600x400/f7b731/white?text=Hakodate+Night", 
+        name_en:"Mount Hakodate Night View", name_ja:"函館山夜景", name_zh:"函馆山夜景",
+        desc_en:"One of Japan's top three night views.", desc_ja:"日本三大夜景の一つ。", desc_zh:"日本三大夜景之一。",
+        url:"https://www.334.co.jp/" },
+      { id:4, cat:"see", img:"https://placehold.co/600x400/ff6b6b/white?text=Farm+Tomita", 
+        name_en:"Farm Tomita (Furano)", name_ja:"ファーム富田（富良野）", name_zh:"富田农场（富良野）",
+        desc_en:"Vast lavender fields and flower gardens.", desc_ja:"広大なラベンダー畑と花畑。", desc_zh:"广阔薰衣草田与花海。",
+        url:"https://www.farm-tomita.co.jp/" },
+      { id:5, cat:"see", img:"https://placehold.co/600x400/1e90ff/white?text=Blue+Pond", 
+        name_en:"Blue Pond (Biei)", name_ja:"青い池（美瑛）", name_zh:"青池（美瑛）",
+        desc_en:"Mystical blue pond with dead larch trees.", desc_ja:"立ち枯れのカラマツが神秘的な青色の池。", desc_zh:"枯落叶松点缀的梦幻蓝色池塘。",
+        url:"https://www.biei-hokkaido.jp/" },
+      { id:6, cat:"see", img:"https://placehold.co/600x400/8b5cf6/white?text=Hell+Valley", 
+        name_en:"Noboribetsu Hell Valley", name_ja:"登別地獄谷", name_zh:"登别地狱谷",
+        desc_en:"Volcanic geothermal landscape, jigoku (hell) feel.", desc_ja:"火山地熱地帯、地獄のような風景。", desc_zh:"火山地热地貌，宛如地狱。",
+        url:"https://noboribetsu-spa.jp/" },
+      { id:7, cat:"do", img:"https://placehold.co/600x400/20b2aa/white?text=Shiretoko", 
+        name_en:"Shiretoko Five Lakes Trekking", name_ja:"知床五湖トレッキング", name_zh:"知床五湖徒步",
+        desc_en:"UNESCO World Heritage, hike with wildlife.", desc_ja:"世界自然遺産、野生動物と共存するトレッキング。", desc_zh:"世界自然遗产，与野生动物共行的徒步路线。",
+        url:"https://www.shiretoko.or.jp/" },
+      { id:8, cat:"see", img:"https://placehold.co/600x400/f39c12/white?text=Asahiyama+Zoo", 
+        name_en:"Asahiyama Zoo", name_ja:"旭山動物園", name_zh:"旭山动物园",
+        desc_en:"Innovative enclosures, penguin parade in winter.", desc_ja:"行動展示が特徴、冬のペンギンの散歩。", desc_zh:"创新行动展示，冬季企鹅散步。",
+        url:"https://www.city.asahikawa.hokkaido.jp/asahiyamazoo/" },
+      { id:9, cat:"eat", img:"https://placehold.co/600x400/e67e22/white?text=Genghis+Khan", 
+        name_en:"Genghis Khan (Grilled Lamb)", name_ja:"ジンギスカン", name_zh:"成吉思汗烤羊肉",
+        desc_en:"Hokkaido's signature grilled mutton dish.", desc_ja:"北海道を代表する羊肉料理。", desc_zh:"北海道代表性羊肉烧烤。",
+        url:"https://www.daruma-honten.com/" },
+      { id:10, cat:"eat", img:"https://placehold.co/600x400/3498db/white?text=Seafood+Donburi", 
+        name_en:"Seafood Donburi", name_ja:"海鮮丼", name_zh:"海鲜盖饭",
+        desc_en:"Fresh salmon, sea urchin, crab on rice.", desc_ja:"新鮮なサーモン、ウニ、カニなどをご飯の上に。", desc_zh:"新鲜三文鱼、海胆、蟹肉盖饭。",
+        url:"https://www.hakodate-asaichi.com/" },
+      { id:11, cat:"eat", img:"https://placehold.co/600x400/2ecc71/white?text=Soup+Curry", 
+        name_en:"Soup Curry", name_ja:"スープカレー", name_zh:"汤咖喱",
+        desc_en:"Hokkaido-style soupy curry with vegetables.", desc_ja:"北海道発祥のスープ状のカレー。", desc_zh:"北海道发源的汤状咖喱。",
+        url:"https://www.soupcurry.jp/" },
+      { id:12, cat:"do", img:"https://placehold.co/600x400/9b59b6/white?text=Drift+Ice+Walk", 
+        name_en:"Drift Ice Walk (Abashiri)", name_ja:"流氷ウォーク（網走）", name_zh:"流冰漫步（网走）",
+        desc_en:"Walk on sea ice in winter, unique experience.", desc_ja:"冬の海氷の上を歩く特別な体験。", desc_zh:"冬季行走于海冰之上的独特体验。",
+        url:"https://www.ms-aurora.com/abashiri/" }
+    ];
+
+    // i18n strings
+    const translations = {
+      en: { app_title:"Hokkaido Explorer", sponsor_link:"✨ Sponsor Official Site", sponsor_link2:"✈️ Travel Partner", back:"← Back to list", category_see:"See", category_eat:"Eat", category_do:"Do" },
+      ja: { app_title:"北海道エクスプローラー", sponsor_link:"✨ スポンサー公式サイト", sponsor_link2:"✈️ 旅行パートナー", back:"← リストに戻る", category_see:"見る", category_eat:"食べる", category_do:"やる" },
+      zh: { app_title:"北海道探索指南", sponsor_link:"✨ 赞助商官网", sponsor_link2:"✈️ 旅行伙伴", back:"← 返回列表", category_see:"观赏", category_eat:"美食", category_do:"体验" }
+    };
+
+    let currentLang = "en"; // default english
+    let currentTheme = "dark"; // dark main
+
+    // Helper: apply theme
+    function setTheme(theme) {
+      currentTheme = theme;
+      if(theme === "dark") {
+        document.body.classList.remove("light");
+        document.getElementById("themeToggle").innerHTML = "☀️ Light";
+      } else {
+        document.body.classList.add("light");
+        document.getElementById("themeToggle").innerHTML = "🌙 Dark";
+      }
+      localStorage.setItem("theme", theme);
+    }
+
+    function toggleTheme() {
+      setTheme(currentTheme === "dark" ? "light" : "dark");
+    }
+
+    // i18n update all static texts
+    function updateLanguage() {
+      const t = translations[currentLang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if(t[key]) el.innerText = t[key];
+      });
+      // update category badges and detail view if visible
+      renderMainList();
+      if(!document.getElementById("mainView").classList.contains("hidden")) {
+        // already main visible
+      } else {
+        // detail visible, re-render detail with current item
+        const detailDiv = document.getElementById("detailView");
+        if(detailDiv.dataset.currentId) {
+          const id = parseInt(detailDiv.dataset.currentId);
+          const item = items.find(i => i.id === id);
+          if(item) showDetail(item);
+        }
+      }
+    }
+
+    // Render main grid
+    function renderMainList() {
+      const grid = document.getElementById("itemsGrid");
+      if(!grid) return;
+      const t = translations[currentLang];
+      const categoryMap = { see: t.category_see, eat: t.category_eat, do: t.category_do };
+      grid.innerHTML = items.map(item => `
+        <div class="card" onclick="showDetailById(${item.id})">
+          <img class="card-img" src="${item.img}" alt="${item.name_en}" loading="lazy">
+          <div class="card-content">
+            <div class="card-title">${item[`name_${currentLang}`]}</div>
+            <div class="card-category">${categoryMap[item.cat]}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.showDetailById = function(id) {
+      const item = items.find(i => i.id === id);
+      if(item) showDetail(item);
+    };
+
+    function showDetail(item) {
+      document.getElementById("mainView").classList.add("hidden");
+      const detailDiv = document.getElementById("detailView");
+      detailDiv.classList.remove("hidden");
+      detailDiv.dataset.currentId = item.id;
+
+      const t = translations[currentLang];
+      const categoryMap = { see: t.category_see, eat: t.category_eat, do: t.category_do };
+      detailDiv.innerHTML = `
+        <div class="detail-view">
+          <button class="back-btn" id="backToListBtn">${t.back}</button>
+          <img class="detail-img" src="${item.img}" alt="${item[`name_${currentLang}`]}">
+          <h2>${item[`name_${currentLang}`]}</h2>
+          <div class="card-category" style="margin:10px 0">${categoryMap[item.cat]}</div>
+          <p style="margin:16px 0">${item[`desc_${currentLang}`]}</p>
+          <p><a href="${item.url}" target="_blank" rel="noopener noreferrer">🔗 Official Website →</a></p>
+        </div>
+      `;
+      document.getElementById("backToListBtn").addEventListener("click", () => {
+        document.getElementById("mainView").classList.remove("hidden");
+        detailDiv.classList.add("hidden");
+        // re-render main list to sync language if changed
+        renderMainList();
+      });
+    }
+
+    // language change
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem("lang", lang);
+      updateLanguage();
+      renderMainList(); 
+      // if detail open, force refresh? showDetail uses currentLang inside but we need re-show
+      const detailDiv = document.getElementById("detailView");
+      if(!detailDiv.classList.contains("hidden") && detailDiv.dataset.currentId) {
+        const id = parseInt(detailDiv.dataset.currentId);
+        const item = items.find(i => i.id === id);
+        if(item) showDetail(item);
+      }
+    }
+
+    // initialize
+    function init() {
+      // load saved theme
+      const savedTheme = localStorage.getItem("theme");
+      if(savedTheme === "light") setTheme("light");
+      else setTheme("dark");
+
+      const savedLang = localStorage.getItem("lang");
+      if(savedLang && translations[savedLang]) setLanguage(savedLang);
+      else setLanguage("en");
+
+      document.getElementById("themeToggle").addEventListener("click", toggleTheme);
+      document.getElementById("langSelect").addEventListener("change", (e) => setLanguage(e.target.value));
+      
+      renderMainList();
+    }
+
+    init();
+  </script>
+</body>
+</html>
